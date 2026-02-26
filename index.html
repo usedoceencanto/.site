@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doce Encanto</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; 
+            font-family: 'Poppins', sans-serif; 
+        }
+
+        body {
+            padding-top: 80px; 
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Topo Fixo */
+        .topo-fixo {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 80px;
+            background-color: #EAE2CF;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; padding: 0 20px;
+        }
+
+        .topo-fixo img.logo {
+            max-height: 140px; width: auto;
+            position: absolute; left: 50%; transform: translateX(-50%);
+        }
+
+        .menu-icon, .cart-icon { color: #9B836F; font-size: 28px; cursor: pointer; width: 50px; display: flex; justify-content: center; position: relative; }
+        .cart-icon img { height: 28px; }
+
+        #cart-count {
+            position: absolute; top: -5px; right: 5px;
+            background-color: #5D4A3A; color: white; font-size: 12px; width: 18px; height: 18px;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; display: none;
+        }
+
+        /* Sidebars */
+        .sidebar {
+            position: fixed; top: 0; height: 100%; width: 300px;
+            background-color: #ffffff; box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            z-index: 1100; transition: 0.4s ease-in-out; display: flex; flex-direction: column;
+        }
+        #sidebar-nav { left: -320px; } 
+        #sidebar-nav.active { left: 0; }
+        #sidebar-cart { right: -320px; } 
+        #sidebar-cart.active { right: 0; }
+
+        .sidebar-header {
+            padding: 20px; background-color: #EAE2CF; color: #9B836F;
+            display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 18px;
+        }
+        .close-btn { cursor: pointer; font-size: 24px; }
+
+        .nav-links { list-style: none; padding: 20px; }
+        .nav-links li { padding: 15px 0; border-bottom: 1px solid #f2f2f2; }
+        .nav-links a { text-decoration: none; color: #5D4A3A; font-weight: 600; display: block; }
+
+        /* Modal de Compra Direta */
+        #modal-compra {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff; z-index: 2000; display: none;
+            flex-direction: column; align-items: center; padding: 100px 20px 20px 20px;
+            overflow-y: auto;
+        }
+        .modal-content { max-width: 500px; width: 100%; display: flex; flex-direction: column; gap: 15px; }
+        .modal-content h2 { color: #5D4A3A; text-align: center; font-weight: 700; }
+        .modal-info-prod { background: #fdfaf5; padding: 15px; border-radius: 10px; border: 1px solid #EAE2CF; font-size: 14px; color: #5D4A3A; }
+        
+        .modal-input { width: 100%; padding: 12px; border: 1px solid #EAE2CF; border-radius: 8px; outline: none; font-size: 14px; }
+
+        .qtd-container { display: flex; align-items: center; justify-content: center; gap: 15px; background: #fdfaf5; padding: 10px; border-radius: 8px; border: 1px solid #EAE2CF; }
+        .btn-qtd { background: #9B836F; color: white; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 20px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+        #modal-qtd-display { font-size: 18px; font-weight: bold; color: #5D4A3A; min-width: 30px; text-align: center; }
+
+        .modal-btns { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-modal-finalizar { flex: 2; background: #9B836F; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 14px; }
+        .btn-modal-voltar { flex: 1; background: #EAE2CF; color: #9B836F; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+
+        /* Carrinho */
+        #cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+        .cart-item { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .cart-item img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; }
+        .cart-item-info { flex: 1; }
+        .cart-item-info h4 { font-size: 14px; color: #333; font-weight: 600; }
+        .cart-item-info p { font-size: 13px; color: #9B836F; font-weight: bold; }
+        .remove-item { cursor: pointer; color: #5D4A3A; font-weight: bold; font-size: 18px; }
+
+        .cart-footer { padding: 20px; background-color: #fdfaf5; border-top: 1px solid #EAE2CF; }
+        .total-container { display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 15px; color: #5D4A3A; }
+        
+        .client-data-area { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .client-data-area input { width: 100%; padding: 10px; border: 1px solid #EAE2CF; border-radius: 5px; outline: none; font-size: 13px; }
+        .coupon-box { display: flex; gap: 5px; }
+        .coupon-box input { flex: 1; }
+        .coupon-box button { background-color: #EAE2CF; border: none; padding: 0 15px; border-radius: 5px; color: #9B836F; cursor: pointer; font-weight: bold; font-size: 13px; }
+        
+        #coupon-feedback, #modal-coupon-feedback { font-size: 11px; margin-top: -5px; min-height: 15px; font-weight: 600; }
+
+        .btn-finalize { width: 100%; background-color: #9B836F; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 1050; }
+        .overlay.active { display: block; }
+
+        /* Banners e Pesquisa */
+        .catalogo-container { width: 100%; overflow: hidden; position: relative; }
+        .catalogo-container img { width: 100%; display: none; object-fit: cover; }
+        .catalogo-container img.active { display: block; }
+        
+        .search-container { width: 100%; padding: 20px; display: flex; justify-content: center; }
+        .search-box { width: 100%; max-width: 600px; position: relative; display: flex; align-items: center; }
+        .search-box input { width: 100%; padding: 12px 45px 12px 15px; border: 2px solid #EAE2CF; border-radius: 25px; outline: none; }
+        .search-box .lupa-icon { position: absolute; right: 15px; width: 20px; height: 20px; pointer-events: none; }
+
+        /* Vitrine */
+        .vitrine { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px; max-width: 1200px; margin: 0 auto 30px auto; }
+        @media (min-width: 768px) { .vitrine { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+        
+        .produto-card { background: #fff; border: 1px solid #f2f2f2; border-radius: 15px; padding: 10px; text-align: center; display: flex; flex-direction: column; }
+        .produto-card img { width: 100%; height: auto; border-radius: 10px; margin-bottom: 8px; }
+        .produto-nome { font-size: 14px; font-weight: 600; min-height: 36px; display: flex; align-items: center; justify-content: center; margin-bottom: 5px; }
+        .produto-preco { font-size: 16px; font-weight: 700; color: #333; margin-bottom: 10px; }
+        
+        .btn-comprar { background-color: #9B836F; color: #fff; border: none; padding: 10px; font-size: 11px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-bottom: 6px; order: 1; text-transform: uppercase; }
+        
+        /* Ajuste Cor Botão Carrinho */
+        .btn-vitrine-carrinho { 
+            background-color: #f8f8f8; 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            font-size: 11px; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            order: 2; 
+            text-transform: uppercase;
+            color: #9B836F; 
+        }
+
+        footer { background-color: #EAE2CF; padding: 15px 20px; display: flex; justify-content: flex-start; align-items: center; }
+        .img-rodape { width: 250px; height: auto; }
+
+        @media (max-width: 768px) {
+            .topo-fixo { height: 60px; }
+            body { padding-top: 60px; }
+            .topo-fixo img.logo { max-height: 80px; }
+            .img-rodape { width: 180px; }
+            .sidebar { width: 280px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="closeAllMenus()"></div>
+
+    <aside class="sidebar" id="sidebar-nav">
+        <div class="sidebar-header">
+            <span>Menu</span>
+            <span class="close-btn" onclick="toggleNav()">✕</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" onclick="closeAllMenus()">Início</a></li>
+            <li><a href="#vitrine-ancora" onclick="closeAllMenus()">Produtos</a></li>
+            <li><a href="#contato" onclick="closeAllMenus()">Contato</a></li>
+        </ul>
+    </aside>
+
+    <aside class="sidebar" id="sidebar-cart">
+        <div class="sidebar-header">
+            <span>Meu Carrinho</span>
+            <span class="close-btn" onclick="toggleCart()">✕</span>
+        </div>
+        <div id="cart-items"></div>
+        <div class="cart-footer">
+            <div class="total-container"><span>Total:</span><span id="cart-total">R$ 0,00</span></div>
+            <div class="client-data-area">
+                <input type="text" id="client-name" placeholder="Nome Completo">
+                <div class="coupon-box">
+                    <input type="text" id="input-coupon" placeholder="Cupom de desconto">
+                    <button onclick="aplicarCupom()">Aplicar</button>
+                </div>
+                <div id="coupon-feedback"></div>
+            </div>
+            <button class="btn-finalize" onclick="finalizarCompra()">Finalizar Compra</button>
+        </div>
+    </aside>
+
+    <div id="modal-compra">
+        <div class="modal-content">
+            <h2>Finalizar Pedido</h2>
+            <div class="modal-info-prod" id="modal-info-prod"></div>
+            <input type="text" id="modal-client-name" class="modal-input" placeholder="Nome Completo">
+            <div class="qtd-container">
+                <button class="btn-qtd" onclick="alterarQtdModal(-1)">-</button>
+                <span id="modal-qtd-display">1</span>
+                <button class="btn-qtd" onclick="alterarQtdModal(1)">+</button>
+            </div>
+            <div class="coupon-box">
+                <input type="text" id="modal-input-coupon" class="modal-input" placeholder="Cupom de desconto">
+                <button onclick="aplicarCupomModal()" style="padding:0 15px; border-radius:8px; background:#EAE2CF; color:#9B836F; border:none; font-weight:bold; cursor:pointer;">Aplicar</button>
+            </div>
+            <div id="modal-coupon-feedback"></div>
+            <div class="total-container">
+                <span style="font-size: 18px;">Total:</span>
+                <span id="modal-total-final">R$ 0,00</span>
+            </div>
+            <div class="modal-btns">
+                <button class="btn-modal-finalizar" onclick="finalizarCompraDireta()">Finalizar Compra</button>
+                <button class="btn-modal-voltar" onclick="fecharModal()">Voltar</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="topo-fixo">
+        <div class="menu-icon" onclick="toggleNav()">☰</div>
+        <img src="logo.png" alt="Doce Encanto" class="logo">
+        <div class="cart-icon" onclick="toggleCart()">
+            <img src="carrinho.svg">
+            <span id="cart-count">0</span>
+        </div>
+    </header>
+
+    <div class="conteudo-principal">
+        <div class="catalogo-container">
+            <img src="banner1.png" class="active">
+            <img src="banner2.png">
+        </div>
+        <div class="search-container" id="vitrine-ancora">
+            <div class="search-box">
+                <input type="text" id="inputBusca" placeholder="Pesquisar produtos..." oninput="filtrarProdutos()">
+                <img src="lupa.svg" class="lupa-icon">
+            </div>
+        </div>
+        <div class="vitrine" id="vitrine-produtos"></div>
+    </div>
+
+    <footer id="contato"><img src="rodapé.svg" class="img-rodape"></footer>
+
+    <script>
+        const WHATSAPP_NUMBER = "5538999160525";
+        const URL_APP_SCRIPT = "https://script.google.com/macros/s/AKfycbwb-xyRRKz0rf2jk5I6IIQbkvYYuD4dFmNoYpjg3oRKeKZPEvxYTc8djMalOaV3ucrv/exec";
+        
+        let produtosLocais = [];
+        let cuponsAtivos = [];
+        let carrinho = [];
+        let descontoValor = 0;
+        let cupomAplicado = "";
+        let produtoSelecionadoModal = null;
+        let qtdModal = 1;
+        let descontoModal = 0;
+        let cupomModal = "";
+
+        function toggleNav() {
+            document.getElementById('sidebar-nav').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+        function toggleCart() {
+            document.getElementById('sidebar-cart').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+        function closeAllMenus() {
+            document.getElementById('sidebar-nav').classList.remove('active');
+            document.getElementById('sidebar-cart').classList.remove('active');
+            document.getElementById('overlay').classList.remove('active');
+        }
+
+        async function carregarDados() {
+            try {
+                const res = await fetch(URL_APP_SCRIPT);
+                const data = await res.json();
+                produtosLocais = data.produtos;
+                cuponsAtivos = data.cupons || [];
+                exibirProdutos(produtosLocais);
+            } catch (e) { console.error(e); }
+        }
+
+        function exibirProdutos(lista) {
+            const container = document.getElementById('vitrine-produtos');
+            container.innerHTML = "";
+            lista.forEach((p, i) => {
+                const precoFormatado = parseFloat(String(p.valor).replace(',','.')).toFixed(2).replace('.',',');
+                container.innerHTML += `
+                    <div class="produto-card">
+                        <img src="${p.foto}">
+                        <div class="produto-nome">${p.nome}</div>
+                        <div class="produto-preco">R$ ${precoFormatado}</div>
+                        <button class="btn-comprar" onclick="abrirModalCompra(${i})">Comprar Agora</button>
+                        <button class="btn-vitrine-carrinho" onclick="adicionarAoCarrinho(${i})">Adicionar ao carrinho</button>
+                    </div>`;
+            });
+        }
+
+        function abrirModalCompra(index) {
+            produtoSelecionadoModal = produtosLocais[index];
+            qtdModal = 1; descontoModal = 0; cupomModal = "";
+            document.getElementById('modal-qtd-display').innerText = qtdModal;
+            document.getElementById('modal-input-coupon').value = "";
+            document.getElementById('modal-coupon-feedback').innerText = "";
+            document.getElementById('modal-info-prod').innerHTML = `<strong>Produto:</strong> ${produtoSelecionadoModal.nome}<br><strong>Preço Unitário:</strong> R$ ${parseFloat(String(produtoSelecionadoModal.valor).replace(',','.')).toFixed(2).replace('.',',')}`;
+            recalcularTotalModal();
+            document.getElementById('modal-compra').style.display = "flex";
+        }
+
+        function alterarQtdModal(valor) {
+            qtdModal += valor;
+            if (qtdModal < 1) qtdModal = 1;
+            document.getElementById('modal-qtd-display').innerText = qtdModal;
+            recalcularTotalModal();
+        }
+
+        function recalcularTotalModal() {
+            if(!produtoSelecionadoModal) return;
+            const preco = parseFloat(String(produtoSelecionadoModal.valor).replace(',','.'));
+            const subtotal = preco * qtdModal;
+            let totalFinal = Math.max(0, subtotal - descontoModal);
+            const displayTotal = document.getElementById('modal-total-final');
+            if(descontoModal > 0) {
+                displayTotal.innerHTML = `<span style="text-decoration: line-through; color: #999; font-size: 13px;">R$ ${subtotal.toFixed(2).replace('.',',')}</span><br><span style="font-size: 20px; color: #5D4A3A;">R$ ${totalFinal.toFixed(2).replace('.',',')}</span>`;
+            } else {
+                displayTotal.innerHTML = `<span style="font-size: 20px; color: #5D4A3A;">R$ ${subtotal.toFixed(2).replace('.',',')}</span>`;
+            }
+        }
+
+        function aplicarCupomModal() {
+            const cod = document.getElementById('modal-input-coupon').value.trim().toUpperCase();
+            const cupom = cuponsAtivos.find(c => String(c.codigo).toUpperCase() === cod);
+            if(cupom && cod !== "") {
+                descontoModal = parseFloat(cupom.desconto); cupomModal = cod;
+                document.getElementById('modal-coupon-feedback').innerText = "Cupom aplicado!";
+                document.getElementById('modal-coupon-feedback').style.color = "#28a745";
+            } else {
+                descontoModal = 0; cupomModal = "";
+                document.getElementById('modal-coupon-feedback').innerText = "Inválido.";
+                document.getElementById('modal-coupon-feedback').style.color = "#dc3545";
+            }
+            recalcularTotalModal();
+        }
+
+        async function finalizarCompraDireta() {
+            const nome = document.getElementById('modal-client-name').value;
+            if(!nome) return alert("Por favor, digite seu nome.");
+            const totalTexto = document.getElementById('modal-total-final').innerText.split('\n').pop();
+            const mensagem = `Novo Pedido - Doce Encanto %0A%0ACliente: ${nome} %0AItem: ${qtdModal}x ${produtoSelecionadoModal.nome} %0AFoto: ${produtoSelecionadoModal.foto} %0ACupom: ${cupomModal || "Nenhum"} %0ATotal: ${totalTexto}`;
+            window.open(`https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${mensagem}`, '_blank');
+            fecharModal();
+        }
+
+        function atualizarCarrinho() {
+            const items = document.getElementById('cart-items');
+            const totalE = document.getElementById('cart-total');
+            const count = document.getElementById('cart-count');
+            count.innerText = carrinho.length;
+            count.style.display = carrinho.length > 0 ? 'flex' : 'none';
+            items.innerHTML = "";
+            let subtotal = 0;
+            carrinho.forEach((p, i) => {
+                const v = parseFloat(String(p.valor).replace(',','.'));
+                subtotal += v;
+                items.innerHTML += `<div class="cart-item"><img src="${p.foto}"><div class="cart-item-info"><h4>${p.nome}</h4><p>R$ ${v.toFixed(2).replace('.',',')}</p></div><span class="remove-item" onclick="removerDoCarrinho(${i})">✕</span></div>`;
+            });
+            let total = Math.max(0, subtotal - descontoValor);
+            if(descontoValor > 0) {
+                totalE.innerHTML = `<span style="text-decoration: line-through; color: #999; font-size: 12px;">R$ ${subtotal.toFixed(2).replace('.',',')}</span> R$ ${total.toFixed(2).replace('.',',')}`;
+            } else {
+                totalE.innerText = `R$ ${total.toFixed(2).replace('.',',')}`;
+            }
+        }
+
+        async function finalizarCompra() {
+            const nome = document.getElementById('client-name').value;
+            if(!nome || carrinho.length === 0) return alert("Carrinho vazio ou nome não preenchido.");
+            const totalTexto = document.getElementById('cart-total').innerText.split(' ').pop();
+            let listaItens = "";
+            carrinho.forEach(i => { listaItens += `- ${i.nome} (Foto: ${i.foto}) %0A`; });
+            const mensagem = `Novo Pedido - Doce Encanto %0A%0ACliente: ${nome} %0A%0AItens:%0A${listaItens} %0ACupom: ${cupomAplicado || "Nenhum"} %0ATotal: R$ ${totalTexto}`;
+            window.open(`https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${mensagem}`, '_blank');
+            carrinho = []; atualizarCarrinho(); closeAllMenus();
+        }
+
+        function fecharModal() { document.getElementById('modal-compra').style.display = "none"; }
+        function adicionarAoCarrinho(index) { carrinho.push(produtosLocais[index]); atualizarCarrinho(); }
+        function removerDoCarrinho(index) { carrinho.splice(index, 1); atualizarCarrinho(); }
+        function filtrarProdutos() { const termo = document.getElementById('inputBusca').value.toLowerCase(); exibirProdutos(produtosLocais.filter(p => p.nome.toLowerCase().includes(termo))); }
+        function aplicarCupom() {
+            const cod = document.getElementById('input-coupon').value.trim().toUpperCase();
+            const cupom = cuponsAtivos.find(c => String(c.codigo).toUpperCase() === cod);
+            if(cupom && cod !== "") { descontoValor = parseFloat(cupom.desconto); cupomAplicado = cod; document.getElementById('coupon-feedback').innerText = "Aplicado!"; document.getElementById('coupon-feedback').style.color = "#28a745"; }
+            else { descontoValor = 0; cupomAplicado = ""; document.getElementById('coupon-feedback').innerText = "Inválido."; document.getElementById('coupon-feedback').style.color = "#dc3545"; }
+            atualizarCarrinho();
+        }
+
+        setInterval(() => {
+            const imgs = document.querySelectorAll('.catalogo-container img');
+            if(imgs.length > 0) {
+                let active = document.querySelector('.catalogo-container img.active');
+                active.classList.remove('active');
+                let next = active.nextElementSibling || imgs[0];
+                next.classList.add('active');
+            }
+        }, 5000);
+
+        carregarDados();
+    </script>
+</body>
+</html>
